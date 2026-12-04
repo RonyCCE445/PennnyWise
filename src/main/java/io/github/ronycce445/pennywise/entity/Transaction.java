@@ -45,6 +45,10 @@ public class Transaction {
     @Column(nullable = false)
     private TransactionType type;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "category_id")
+    private Category category;
+
     @Getter
     @Setter
     @NotNull

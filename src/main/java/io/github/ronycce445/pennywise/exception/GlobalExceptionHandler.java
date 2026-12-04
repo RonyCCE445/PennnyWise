@@ -1,6 +1,6 @@
 package io.github.ronycce445.pennywise.exception;
 
-
+import io.github.ronycce445.pennywise.exception.CategoryNotFoundException;
 import io.github.ronycce445.pennywise.dto.ApiErrorResponse;
 import io.github.ronycce445.pennywise.exception.TransactionNotFoundException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -39,6 +39,19 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(TransactionNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleTransactionNotFound(
             TransactionNotFoundException ex) {
+
+        ApiErrorResponse response = new ApiErrorResponse();
+        response.setTimestamp(LocalDateTime.now());
+        response.setStatus(HttpStatus.NOT_FOUND.value());
+        response.setError(HttpStatus.NOT_FOUND.getReasonPhrase());
+        response.setMessage(ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    @ExceptionHandler(CategoryNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleCategoryNotFound(
+            CategoryNotFoundException ex) {
 
         ApiErrorResponse response = new ApiErrorResponse();
         response.setTimestamp(LocalDateTime.now());
