@@ -61,4 +61,33 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
+
+    @ExceptionHandler(CategoryTypeMismatchException.class)
+    public ResponseEntity<ApiErrorResponse> handleCategoryTypeMismatch(
+            CategoryTypeMismatchException ex) {
+
+        ApiErrorResponse response = new ApiErrorResponse();
+
+        response.setTimestamp(LocalDateTime.now());
+        response.setStatus(HttpStatus.BAD_REQUEST.value());
+        response.setError("Bad Request");
+        response.setMessage(ex.getMessage());
+        response.setDetails(null);
+
+        return ResponseEntity.badRequest().body(response);
+    }
+    @ExceptionHandler(CategoryInUseException.class)
+    public ResponseEntity<ApiErrorResponse> handleCategoryInUse(
+            CategoryInUseException ex) {
+
+        ApiErrorResponse response = new ApiErrorResponse();
+
+        response.setTimestamp(LocalDateTime.now());
+        response.setStatus(HttpStatus.CONFLICT.value());
+        response.setError("Conflict");
+        response.setMessage(ex.getMessage());
+        response.setDetails(null);
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
 }

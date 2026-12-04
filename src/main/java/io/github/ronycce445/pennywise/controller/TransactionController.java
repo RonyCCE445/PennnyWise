@@ -1,15 +1,15 @@
+
 package io.github.ronycce445.pennywise.controller;
 
-
+import io.github.ronycce445.pennywise.dto.TransactionRequest;
+import io.github.ronycce445.pennywise.dto.TransactionResponse;
 import io.github.ronycce445.pennywise.service.TransactionService;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.ResponseEntity;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
-import io.github.ronycce445.pennywise.entity.Transaction;
-
-
 
 @RestController
 @RequestMapping("/api/transactions")
@@ -17,39 +17,45 @@ public class TransactionController {
 
     private final TransactionService transactionService;
 
-    public TransactionController(TransactionService transactionService){
+    public TransactionController(TransactionService transactionService) {
         this.transactionService = transactionService;
     }
 
     @GetMapping
-  public ResponseEntity<List<Transaction>> getTransactions(){
+    public ResponseEntity<List<TransactionResponse>> getTransactions() {
         return ResponseEntity.ok(transactionService.getAllTransactions());
     }
 
     @PostMapping
-    public ResponseEntity<Transaction> createTransaction(
-           @Valid @RequestBody Transaction transaction){
+    public ResponseEntity<TransactionResponse> createTransaction(
+            @Valid @RequestBody TransactionRequest request) {
+
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(transactionService.createTransaction(transaction));
+                .body(transactionService.createTransaction(request));
+    }
 
-    }
     @GetMapping("/{id}")
-    public ResponseEntity<Transaction> getTransactionById(@PathVariable Long id) {
-        return ResponseEntity.ok(transactionService.getTransactionById(id));
-    }
-    @PutMapping("/{id}")
-    public ResponseEntity<Transaction> updateTransaction(
-            @PathVariable Long id,
-            @Valid @RequestBody Transaction transaction){
+    public ResponseEntity<TransactionResponse> getTransactionById(
+            @PathVariable Long id) {
 
         return ResponseEntity.ok(
-                transactionService.updateTransaction(id, transaction)
+                transactionService.getTransactionById(id)
+        );
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<TransactionResponse> updateTransaction(
+            @PathVariable Long id,
+            @Valid @RequestBody TransactionRequest request) {
+
+        return ResponseEntity.ok(
+                transactionService.updateTransaction(id, request)
         );
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTransaction(@PathVariable Long id){
+    public ResponseEntity<Void> deleteTransaction(@PathVariable Long id) {
         transactionService.deleteTransaction(id);
         return ResponseEntity.noContent().build();
     }

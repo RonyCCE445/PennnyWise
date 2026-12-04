@@ -1,9 +1,11 @@
 package io.github.ronycce445.pennywise.service;
 
 import io.github.ronycce445.pennywise.entity.Category;
+import io.github.ronycce445.pennywise.exception.CategoryInUseException;
 import io.github.ronycce445.pennywise.exception.CategoryNotFoundException;
 import io.github.ronycce445.pennywise.repository.CategoryRepository;
 import org.springframework.stereotype.Service;
+import io.github.ronycce445.pennywise.repository.TransactionRepository;
 
 import java.util.List;
 
@@ -11,9 +13,13 @@ import java.util.List;
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final TransactionRepository transactionRepository;
 
-    public CategoryService(CategoryRepository categoryRepository) {
+    public CategoryService(
+            CategoryRepository categoryRepository,
+            TransactionRepository transactionRepository) {
         this.categoryRepository = categoryRepository;
+        this.transactionRepository = transactionRepository;
     }
 
     public Category createCategory(Category category) {
@@ -41,8 +47,13 @@ public class CategoryService {
     }
 
     public void deleteCategory(Long id) {
+
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new CategoryNotFoundException(id));
+
+        if (transactionRepository.existsByCategoryId(id)) {
+            throw new CategoryInUseException(id);
+        }
 
         categoryRepository.delete(category);
     }

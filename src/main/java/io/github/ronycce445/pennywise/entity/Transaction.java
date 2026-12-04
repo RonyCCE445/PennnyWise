@@ -17,8 +17,7 @@ import lombok.Setter;
 @Table(name = "transactions")
 public class Transaction {
 
-    protected Transaction() {
-    }
+    public Transaction() {}
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -45,6 +44,8 @@ public class Transaction {
     @Column(nullable = false)
     private TransactionType type;
 
+    @Getter
+    @Setter
     @ManyToOne(fetch = FetchType.LAZY, optional = true)
     @JoinColumn(name = "category_id")
     private Category category;
