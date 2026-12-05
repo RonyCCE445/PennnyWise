@@ -29,7 +29,17 @@
 	<properties>
 		<java.version>21</java.version>
 		<tomcat.version>11.0.29</tomcat.version>
+		<hibernate.version>7.4.17.Final</hibernate.version>
 	</properties>
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.objenesis</groupId>
+				<artifactId>objenesis</artifactId>
+				<version>3.6</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
