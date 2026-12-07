@@ -206,6 +206,15 @@ public class BudgetService {
 
         return mapToResponse(budget);
     }
+
+    public void deleteBudget(Long id) {
+        Budget budget = budgetRepository.findById(id)
+                .orElseThrow(() -> new BudgetNotFoundException(id));
+
+        budgetRepository.delete(budget);
+    }
+
+
 }
 
 
