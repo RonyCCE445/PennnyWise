@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface BudgetRepository extends JpaRepository<Budget, Long> {
@@ -21,5 +22,7 @@ public interface BudgetRepository extends JpaRepository<Budget, Long> {
     boolean existsByMonthAndCategoryIsNullAndIdNot(
             LocalDate month, Long id
     );
+
+    Optional<Budget> findByMonthAndCategoryIsNull(LocalDate month);
 
 }
