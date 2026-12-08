@@ -2,12 +2,18 @@ package io.github.ronycce445.pennywise.controller;
 
 import io.github.ronycce445.pennywise.dto.MonthlyReportResponse;
 import io.github.ronycce445.pennywise.service.MonthlyReportService;
+import io.github.ronycce445.pennywise.service.ReportExportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import java.nio.charset.StandardCharsets;
+
 
 import java.time.LocalDate;
 
@@ -17,6 +23,7 @@ import java.time.LocalDate;
 public class MonthlyReportController {
 
     private final MonthlyReportService monthlyReportService;
+    private final ReportExportService reportExportService;
 
     @GetMapping("/monthly")
     public ResponseEntity<MonthlyReportResponse> getMonthlyReport(
@@ -26,6 +33,24 @@ public class MonthlyReportController {
                 monthlyReportService.generateMonthlyReport(month);
 
         return ResponseEntity.ok(response);
+    }
+
+
+    @GetMapping(value = "/monthly/export/csv", produces = "text/csv")
+    public ResponseEntity<byte[]> exportMonthlyReportCsv(
+            @RequestParam LocalDate month) {
+
+        String csv = reportExportService.generateMonthlyReportCsv(month);
+
+        byte[] csvBytes = csv.getBytes(StandardCharsets.UTF_8);
+
+        return ResponseEntity.ok()
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=monthly-report-" + month + ".csv"
+                )
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .body(csvBytes);
     }
 
 }
