@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import java.nio.charset.StandardCharsets;
 
 import java.time.LocalDate;
 
@@ -60,6 +61,31 @@ class MonthlyReportControllerTest {
                         "attachment; filename=monthly-report-2026-12-01.csv"
                 ))
                 .andExpect(content().string(csv));
+    }
+
+    @Test
+    void shouldDownloadMonthlyReportPdf() throws Exception {
+
+        // Arrange
+        LocalDate month = LocalDate.of(2026, 12, 1);
+
+        byte[] pdf = "%PDF-1.7 test content"
+                .getBytes(StandardCharsets.US_ASCII);
+
+        when(reportExportService.generateMonthlyReportPdf(month))
+                .thenReturn(pdf);
+
+        // Act & Assert
+        mockMvc.perform(get("/api/reports/monthly/export/pdf")
+                        .param("month", "2026-12-01"))
+                .andDo(print())
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("application/pdf"))
+                .andExpect(header().string(
+                        "Content-Disposition",
+                        "attachment; filename=monthly-report-2026-12-01.pdf"
+                ))
+                .andExpect(content().bytes(pdf));
     }
 
 }

@@ -17,6 +17,8 @@ import java.nio.charset.StandardCharsets;
 
 import java.time.LocalDate;
 
+
+
 @RestController
 @RequestMapping("/api/reports")
 @RequiredArgsConstructor
@@ -51,6 +53,21 @@ public class MonthlyReportController {
                 )
                 .contentType(MediaType.parseMediaType("text/csv"))
                 .body(csvBytes);
+    }
+
+    @GetMapping(value = "/monthly/export/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> exportMonthlyReportPdf(
+            @RequestParam LocalDate month) {
+
+        byte[] pdf = reportExportService.generateMonthlyReportPdf(month);
+
+        return ResponseEntity.ok()
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=monthly-report-" + month + ".pdf"
+                )
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdf);
     }
 
 }

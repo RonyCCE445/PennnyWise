@@ -5,6 +5,17 @@ import io.github.ronycce445.pennywise.dto.MonthlyReportResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import com.lowagie.text.Document;
+import com.lowagie.text.DocumentException;
+import com.lowagie.text.Paragraph;
+import com.lowagie.text.Font;
+import com.lowagie.text.FontFactory;
+import com.lowagie.text.Element;
+import com.lowagie.text.pdf.PdfWriter;
+
+import java.io.ByteArrayOutputStream;
+import java.time.LocalDate;
+
 import java.time.LocalDate;
 
 @Service
@@ -44,6 +55,119 @@ public class ReportExportService {
         }
 
         return csv.toString();
+    }
+
+    public byte[] generateMonthlyReportPdf(LocalDate month) {
+
+        MonthlyReportResponse report =
+                monthlyReportService.generateMonthlyReport(month);
+
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        Document document = new Document();
+
+        try {
+            PdfWriter.getInstance(document, outputStream);
+
+            document.open();
+
+            Font titleFont = FontFactory.getFont(
+                    FontFactory.HELVETICA_BOLD, 18
+            );
+
+            Font headingFont = FontFactory.getFont(
+                    FontFactory.HELVETICA_BOLD, 14
+            );
+
+            Font normalFont = FontFactory.getFont(
+                    FontFactory.HELVETICA, 11
+            );
+
+            Paragraph title = new Paragraph(
+                    "PennyWise - Monthly Financial Report",
+                    titleFont
+            );
+
+            title.setAlignment(Element.ALIGN_CENTER);
+            document.add(title);
+
+            document.add(new Paragraph(" "));
+
+            document.add(new Paragraph(
+                    "Reporting Month: " + report.getMonth(), normalFont
+            ));
+
+            document.add(new Paragraph(" "));
+            document.add(new Paragraph("Financial Overview", headingFont));
+
+            document.add(new Paragraph(
+                    "Total Income: " + report.getTotalIncome(), normalFont
+            ));
+
+            document.add(new Paragraph(
+                    "Total Expenses: " + report.getTotalExpenses(), normalFont
+            ));
+
+            document.add(new Paragraph(
+                    "Balance: " + report.getBalance(), normalFont
+            ));
+
+            document.add(new Paragraph(" "));
+
+            if (report.getBudget() != null) {
+
+                document.add(new Paragraph("Budget Summary", headingFont));
+
+                document.add(new Paragraph(
+                        "Budget Limit: " + report.getBudget().getLimit(), normalFont
+                ));
+
+                document.add(new Paragraph(
+                        "Budget Spent: " + report.getBudget().getSpent(), normalFont
+                ));
+
+                document.add(new Paragraph(
+                        "Budget Remaining: " + report.getBudget().getRemaining(), normalFont
+                ));
+
+                document.add(new Paragraph(
+                        "Budget Used: " + report.getBudget().getPercentageUsed() + "%",
+                        normalFont
+                ));
+            }
+
+            document.add(new Paragraph(" "));
+
+            if (report.getHighestSpendingCategory() != null) {
+
+                document.add(new Paragraph("Spending Insights", headingFont));
+
+                document.add(new Paragraph(
+                        "Highest Spending Category: "
+                                + report.getHighestSpendingCategory().getCategoryName(),
+                        normalFont
+                ));
+
+                document.add(new Paragraph(
+                        "Category Amount: "
+                                + report.getHighestSpendingCategory().getAmount(),
+                        normalFont
+                ));
+            }
+
+            document.add(new Paragraph(" "));
+
+            document.add(new Paragraph(
+                    "Generated on: " + LocalDate.now(), normalFont
+            ));
+
+            document.close();
+
+            return outputStream.toByteArray();
+
+        } catch (DocumentException e) {
+            throw new IllegalStateException("Failed to generate monthly report PDF", e);
+        }
     }
 
 }
