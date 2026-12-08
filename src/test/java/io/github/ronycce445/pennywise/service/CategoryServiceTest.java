@@ -5,6 +5,7 @@ import io.github.ronycce445.pennywise.entity.Category;
 import io.github.ronycce445.pennywise.enums.TransactionType;
 import io.github.ronycce445.pennywise.exception.CategoryInUseException;
 import io.github.ronycce445.pennywise.exception.CategoryNotFoundException;
+import io.github.ronycce445.pennywise.exception.CategoryTypeChangeException;
 import io.github.ronycce445.pennywise.repository.CategoryRepository;
 import io.github.ronycce445.pennywise.repository.TransactionRepository;
 
@@ -203,6 +204,53 @@ class CategoryServiceTest {
 
         verify(transactionRepository, never()).existsByCategoryId(999L);
         verify(categoryRepository, never()).delete(any(Category.class));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenChangingTypeOfCategoryInUse() {
+        Category existing = mock(Category.class);
+        Category updated = mock(Category.class);
+
+        when(categoryRepository.findById(1L))
+                .thenReturn(Optional.of(existing));
+
+        when(existing.getType()).thenReturn(TransactionType.EXPENSE);
+        when(updated.getType()).thenReturn(TransactionType.INCOME);
+
+        when(transactionRepository.existsByCategoryId(1L))
+                .thenReturn(true);
+
+        assertThrows(
+                CategoryTypeChangeException.class,
+                () -> categoryService.updateCategory(1L, updated)
+        );
+
+        verify(categoryRepository, never()).save(any(Category.class));
+    }
+
+    @Test
+    void shouldAllowChangingTypeWhenCategoryIsNotInUse() {
+        Category existing = mock(Category.class);
+        Category updated = mock(Category.class);
+
+        when(categoryRepository.findById(1L))
+                .thenReturn(Optional.of(existing));
+
+        when(existing.getType()).thenReturn(TransactionType.EXPENSE);
+        when(updated.getType()).thenReturn(TransactionType.INCOME);
+
+        when(transactionRepository.existsByCategoryId(1L))
+                .thenReturn(false);
+
+        when(categoryRepository.save(existing))
+                .thenReturn(existing);
+
+        Category response = categoryService.updateCategory(1L, updated);
+
+        verify(existing).setType(TransactionType.INCOME);
+        verify(categoryRepository).save(existing);
+
+        assertSame(existing, response);
     }
 
 

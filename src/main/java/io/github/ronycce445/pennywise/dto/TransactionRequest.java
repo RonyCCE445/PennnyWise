@@ -29,8 +29,6 @@ public class TransactionRequest {
 
     private String description;
 
-    @NotNull
-    private Long categoryId;
 
-    // Getters and setters
+    private Long categoryId;
 }

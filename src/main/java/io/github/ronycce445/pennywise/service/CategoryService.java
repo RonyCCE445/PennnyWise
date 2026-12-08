@@ -3,6 +3,7 @@ package io.github.ronycce445.pennywise.service;
 import io.github.ronycce445.pennywise.entity.Category;
 import io.github.ronycce445.pennywise.exception.CategoryInUseException;
 import io.github.ronycce445.pennywise.exception.CategoryNotFoundException;
+import io.github.ronycce445.pennywise.exception.CategoryTypeChangeException;
 import io.github.ronycce445.pennywise.repository.CategoryRepository;
 import org.springframework.stereotype.Service;
 import io.github.ronycce445.pennywise.repository.TransactionRepository;
@@ -38,6 +39,11 @@ public class CategoryService {
     public Category updateCategory(Long id, Category updatedCategory) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new CategoryNotFoundException(id));
+
+        if (category.getType() != updatedCategory.getType()
+                && transactionRepository.existsByCategoryId(id)) {
+            throw new CategoryTypeChangeException(id);
+        }
 
         category.setName(updatedCategory.getName());
         category.setType(updatedCategory.getType());

@@ -110,6 +110,10 @@ public class TransactionService {
     // CATEGORY VALIDATION
     private Category getValidatedCategory(Long categoryId, TransactionType type) {
 
+        if (categoryId == null) {
+            return null;
+        }
+
         Category category = categoryRepository.findById(categoryId)
                 .orElseThrow(() -> new CategoryNotFoundException(categoryId));
 

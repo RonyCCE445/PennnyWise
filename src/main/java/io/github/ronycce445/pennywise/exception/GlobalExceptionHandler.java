@@ -119,4 +119,19 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(response);
     }
+
+    @ExceptionHandler(CategoryTypeChangeException.class)
+    public ResponseEntity<ApiErrorResponse> handleCategoryTypeChange(
+            CategoryTypeChangeException ex) {
+
+        ApiErrorResponse response = new ApiErrorResponse();
+
+        response.setTimestamp(LocalDateTime.now());
+        response.setStatus(HttpStatus.CONFLICT.value());
+        response.setError("Conflict");
+        response.setMessage(ex.getMessage());
+        response.setDetails(null);
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
 }

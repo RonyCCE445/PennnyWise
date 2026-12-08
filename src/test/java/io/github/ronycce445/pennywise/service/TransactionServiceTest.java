@@ -91,6 +91,42 @@ public class TransactionServiceTest {
     }
 
     @Test
+    void shouldCreateTransactionWithoutCategory() {
+
+        // Arrange
+        TransactionRequest request = new TransactionRequest();
+        request.setTitle("Uncategorized purchase");
+        request.setAmount(new BigDecimal("250.00"));
+        request.setType(TransactionType.EXPENSE);
+        request.setDate(LocalDate.of(2026, 12, 9));
+        request.setDescription("Testing optional category");
+        request.setCategoryId(null);
+
+        when(transactionRepository.save(any(Transaction.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        TransactionResponse response =
+                transactionService.createTransaction(request);
+
+        // Assert
+        assertEquals("Uncategorized purchase", response.getTitle());
+        assertEquals(new BigDecimal("250.00"), response.getAmount());
+        assertNull(response.getCategoryId());
+        assertNull(response.getCategoryName());
+
+        ArgumentCaptor<Transaction> captor =
+                ArgumentCaptor.forClass(Transaction.class);
+
+        verify(transactionRepository).save(captor.capture());
+        assertNull(captor.getValue().getCategory());
+
+        verifyNoInteractions(categoryRepository);
+    }
+
+
+
+    @Test
     void shouldThrowExceptionWhenCategoryDoesNotExist() {
         // Arrange
         TransactionRequest request = new TransactionRequest();
@@ -240,6 +276,48 @@ public class TransactionServiceTest {
 
         verify(transactionRepository).save(existing);
     }
+
+    @Test
+    void shouldUpdateTransactionWithoutCategory() {
+
+        // Arrange
+        Transaction existing = new Transaction();
+        existing.setTitle("Old Title");
+        existing.setAmount(new BigDecimal("1000.00"));
+        existing.setType(TransactionType.EXPENSE);
+        existing.setDate(LocalDate.of(2026, 12, 1));
+
+        TransactionRequest request = new TransactionRequest();
+        request.setTitle("Updated uncategorized purchase");
+        request.setAmount(new BigDecimal("300.00"));
+        request.setType(TransactionType.EXPENSE);
+        request.setDate(LocalDate.of(2026, 12, 9));
+        request.setDescription("Testing optional category during update");
+        request.setCategoryId(null);
+
+        when(transactionRepository.findById(2L))
+                .thenReturn(Optional.of(existing));
+
+        when(transactionRepository.save(any(Transaction.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        TransactionResponse response =
+                transactionService.updateTransaction(2L, request);
+
+        // Assert
+        assertEquals("Updated uncategorized purchase", response.getTitle());
+        assertEquals(new BigDecimal("300.00"), response.getAmount());
+        assertNull(response.getCategoryId());
+        assertNull(response.getCategoryName());
+
+        verify(transactionRepository).save(existing);
+        assertNull(existing.getCategory());
+
+        verifyNoInteractions(categoryRepository);
+    }
+
+
 
     @Test
     void shouldThrowExceptionWhenUpdatingNonExistingTransaction() {
