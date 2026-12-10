@@ -5,10 +5,10 @@ import {
   Tags,
   Wallet,
   ChartNoAxesCombined,
-  CircleDollarSign,
 } from 'lucide-react'
 
 import { NavLink } from 'react-router-dom'
+import { motion } from 'framer-motion'
 
 const navigation = [
   { name: 'Dashboard', path: '/', icon: LayoutDashboard },
@@ -23,19 +23,12 @@ function Sidebar() {
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col border-r border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-7">
 
       {/* Brand */}
-      <div className="mb-12 flex items-center gap-3 px-2">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-primary)] text-[#10151F]">
-          <CircleDollarSign size={25} strokeWidth={2.5} />
-        </div>
-
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-white">
-            PennyWise
-          </h1>
-          <p className="text-xs text-[var(--color-text-secondary)]">
-            Personal Finance
-          </p>
-        </div>
+      <div className="mb-12 flex items-center justify-center px-1">
+        <img
+          src="/pennywise-logo.png"
+          alt="PennyWise"
+          className="h-auto w-full max-w-[210px] object-contain"
+        />
       </div>
 
       {/* Navigation */}
@@ -53,15 +46,34 @@ function Sidebar() {
               to={item.path}
               end={item.path === '/'}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                `relative flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'bg-[var(--color-primary)]/10 text-[var(--color-primary)]'
+                    ? 'text-[var(--color-primary)]'
                     : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-elevated)] hover:text-white'
                 }`
               }
             >
-              <Icon size={19} />
-              {item.name}
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.div
+                      layoutId="sidebar-active-indicator"
+                      className="absolute inset-0 rounded-xl bg-[var(--color-primary)]/10"
+                      transition={{
+                        type: 'spring',
+                        stiffness: 380,
+                        damping: 30,
+                      }}
+                    />
+                  )}
+
+                  <Icon size={19} className="relative z-10" />
+
+                  <span className="relative z-10">
+                    {item.name}
+                  </span>
+                </>
+              )}
             </NavLink>
           )
         })}

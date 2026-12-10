@@ -1,4 +1,6 @@
 
+import { motion } from 'framer-motion'
+
 import { useMonthlyReport } from '../hooks/useMonthlyReport'
 import { useTransactions } from '../hooks/useTransactions'
 
@@ -29,6 +31,32 @@ const CHART_COLORS = [
   '#60A5FA',
 ]
 
+// Dashboard entrance animation
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+}
+
+const cardVariants = {
+  hidden: {
+    opacity: 0,
+    y: 14,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.35,
+      ease: 'easeOut',
+    },
+  },
+}
+
 function formatCurrency(amount) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -50,7 +78,10 @@ function formatDate(dateString) {
 
 function SummaryCard({ title, amount, icon: Icon, color, description }) {
   return (
-    <div className="rounded-2xl border border-border bg-surface p-5">
+    <motion.div
+      variants={cardVariants}
+      className="rounded-2xl border border-border bg-surface p-5"
+    >
       <div className="flex items-center justify-between">
         <p className="text-sm text-text-secondary">{title}</p>
 
@@ -64,7 +95,7 @@ function SummaryCard({ title, amount, icon: Icon, color, description }) {
       </h2>
 
       <p className="mt-2 text-xs text-text-secondary">{description}</p>
-    </div>
+    </motion.div>
   )
 }
 
@@ -114,7 +145,10 @@ function Dashboard() {
 
   const budget = report.budget
   const budgetPercentage = budget?.percentageUsed ?? 0
-  const progressWidth = Math.min(Math.max(budgetPercentage, 0), 100)
+  const progressWidth = Math.min(
+    Math.max(budgetPercentage, 0),
+    100
+  )
 
   // Sort all transactions by date, newest first.
   const sortedTransactions = [...transactions].sort(
@@ -135,7 +169,8 @@ function Dashboard() {
   const categoryTotals = monthlyExpenses.reduce((acc, transaction) => {
     const category = transaction.categoryName || 'Uncategorized'
 
-    acc[category] = (acc[category] || 0) + Number(transaction.amount)
+    acc[category] =
+      (acc[category] || 0) + Number(transaction.amount)
 
     return acc
   }, {})
@@ -154,18 +189,29 @@ function Dashboard() {
     <div className="space-y-7">
 
       {/* Welcome */}
-      <section>
-        <h1 className="text-2xl font-semibold text-text-primary">
-          Your financial overview
-        </h1>
+      <motion.section
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div variants={cardVariants}>
+          <h1 className="text-2xl font-semibold text-text-primary">
+            Your financial overview
+          </h1>
 
-        <p className="mt-1 text-sm text-text-secondary">
-          Here's how your money is looking this month.
-        </p>
-      </section>
+          <p className="mt-1 text-sm text-text-secondary">
+            Here's how your money is looking this month.
+          </p>
+        </motion.div>
+      </motion.section>
 
       {/* Financial summary */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <motion.section
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+      >
         <SummaryCard
           title="Total Income"
           amount={report.totalIncome}
@@ -182,7 +228,10 @@ function Dashboard() {
           description="Money spent this month"
         />
 
-        <div className="rounded-2xl border border-border bg-surface p-5">
+        <motion.div
+          variants={cardVariants}
+          className="rounded-2xl border border-border bg-surface p-5"
+        >
           <div className="flex items-center justify-between">
             <p className="text-sm text-text-secondary">
               Current Balance
@@ -200,13 +249,21 @@ function Dashboard() {
           <p className="mt-2 text-xs text-text-secondary">
             Income minus expenses
           </p>
-        </div>
-      </section>
+        </motion.div>
+      </motion.section>
 
       {/* Budget and highest spending category */}
-      <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-
-        <div className="rounded-2xl border border-border bg-surface p-6">
+      <motion.section
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 gap-4 xl:grid-cols-2"
+      >
+        {/* Monthly budget */}
+        <motion.div
+          variants={cardVariants}
+          className="rounded-2xl border border-border bg-surface p-6"
+        >
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-text-secondary">
@@ -242,13 +299,19 @@ function Dashboard() {
               </div>
 
               <div className="mt-3 h-3 overflow-hidden rounded-full bg-elevated">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${
+                <motion.div
+                  initial={{ width: 0 }}
+                  animate={{ width: `${progressWidth}%` }}
+                  transition={{
+                    duration: 0.8,
+                    ease: 'easeOut',
+                    delay: 0.3,
+                  }}
+                  className={`h-full rounded-full ${
                     budgetPercentage > 100
                       ? 'bg-expense'
                       : 'bg-primary'
                   }`}
-                  style={{ width: `${progressWidth}%` }}
                 />
               </div>
 
@@ -263,9 +326,13 @@ function Dashboard() {
               </div>
             </>
           )}
-        </div>
+        </motion.div>
 
-        <div className="rounded-2xl border border-border bg-surface p-6">
+        {/* Highest spending category */}
+        <motion.div
+          variants={cardVariants}
+          className="rounded-2xl border border-border bg-surface p-6"
+        >
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-text-secondary">
@@ -296,14 +363,22 @@ function Dashboard() {
               Spending in this category
             </p>
           </div>
-        </div>
-      </section>
+        </motion.div>
+      </motion.section>
 
       {/* Charts and recent transactions */}
-      <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <motion.section
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+        className="grid grid-cols-1 gap-4 xl:grid-cols-2"
+      >
 
         {/* Expense breakdown */}
-        <div className="rounded-2xl border border-border bg-surface p-6">
+        <motion.div
+          variants={cardVariants}
+          className="rounded-2xl border border-border bg-surface p-6"
+        >
           <div className="flex items-center gap-2">
             <TrendingUp size={18} className="text-primary" />
 
@@ -381,10 +456,13 @@ function Dashboard() {
               </div>
             </div>
           )}
-        </div>
+        </motion.div>
 
         {/* Recent transactions */}
-        <div className="rounded-2xl border border-border bg-surface p-6">
+        <motion.div
+          variants={cardVariants}
+          className="rounded-2xl border border-border bg-surface p-6"
+        >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Receipt size={18} className="text-primary" />
@@ -450,9 +528,8 @@ function Dashboard() {
               })}
             </div>
           )}
-        </div>
-
-      </section>
+        </motion.div>
+      </motion.section>
     </div>
   )
 }

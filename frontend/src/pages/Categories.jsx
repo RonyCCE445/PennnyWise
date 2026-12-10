@@ -1,6 +1,8 @@
 
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { AnimatePresence, motion } from 'framer-motion'
+
 import {
   Plus,
   Pencil,
@@ -19,6 +21,40 @@ import {
   deleteCategory,
 } from '../api/categoryApi'
 import CategoryForm from '../components/categories/CategoryForm'
+
+// Modal backdrop animation
+const backdropVariants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1 },
+  exit: { opacity: 0 },
+}
+
+// Modal content animation
+const modalVariants = {
+  hidden: {
+    opacity: 0,
+    scale: 0.95,
+    y: 12,
+  },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: {
+      duration: 0.2,
+      ease: 'easeOut',
+    },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.97,
+    y: 8,
+    transition: {
+      duration: 0.15,
+      ease: 'easeIn',
+    },
+  },
+}
 
 function Categories() {
   const queryClient = useQueryClient()
@@ -130,6 +166,7 @@ function Categories() {
 
   return (
     <div className="space-y-6">
+
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -270,7 +307,7 @@ function Categories() {
                       setEditingCategory(category)
                     }}
                     title="Edit category"
-                    className="rounded-lg p-2 text-text-secondary hover:bg-primary/10 hover:text-primary"
+                    className="rounded-lg p-2 text-text-secondary transition-colors hover:bg-primary/10 hover:text-primary"
                   >
                     <Pencil size={16} />
                   </button>
@@ -281,7 +318,7 @@ function Categories() {
                       setDeletingCategory(category)
                     }}
                     title="Delete category"
-                    className="rounded-lg p-2 text-text-secondary hover:bg-expense/10 hover:text-expense"
+                    className="rounded-lg p-2 text-text-secondary transition-colors hover:bg-expense/10 hover:text-expense"
                   >
                     <Trash2 size={16} />
                   </button>
@@ -304,114 +341,157 @@ function Categories() {
       </div>
 
       {/* Add Modal */}
-      {isFormOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-2xl">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-text-primary">
-                Add Category
-              </h2>
+      <AnimatePresence>
+        {isFormOpen && (
+          <motion.div
+            variants={backdropVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          >
+            <motion.div
+              variants={modalVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-2xl"
+            >
+              <div className="mb-6 flex items-center justify-between">
+                <h2 className="text-xl font-semibold text-text-primary">
+                  Add Category
+                </h2>
 
-              <button
-                onClick={() => setIsFormOpen(false)}
-                disabled={createMutation.isPending}
-                className="text-text-secondary hover:text-text-primary"
-              >
-                <X size={20} />
-              </button>
-            </div>
+                <button
+                  onClick={() => setIsFormOpen(false)}
+                  disabled={createMutation.isPending}
+                  className="text-text-secondary transition-colors hover:text-text-primary disabled:opacity-50"
+                >
+                  <X size={20} />
+                </button>
+              </div>
 
-            <CategoryForm
-              onSubmit={handleCreate}
-              onCancel={() => setIsFormOpen(false)}
-              isSubmitting={createMutation.isPending}
-            />
-          </div>
-        </div>
-      )}
+              <CategoryForm
+                onSubmit={handleCreate}
+                onCancel={() => setIsFormOpen(false)}
+                isSubmitting={createMutation.isPending}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Edit Modal */}
-      {editingCategory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-2xl">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-text-primary">
-                Edit Category
-              </h2>
+      <AnimatePresence>
+        {editingCategory && (
+          <motion.div
+            variants={backdropVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          >
+            <motion.div
+              variants={modalVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-2xl"
+            >
+              <div className="mb-6 flex items-center justify-between">
+                <h2 className="text-xl font-semibold text-text-primary">
+                  Edit Category
+                </h2>
 
-              <button
-                onClick={() => setEditingCategory(null)}
-                disabled={updateMutation.isPending}
-                className="text-text-secondary hover:text-text-primary"
-              >
-                <X size={20} />
-              </button>
-            </div>
+                <button
+                  onClick={() => setEditingCategory(null)}
+                  disabled={updateMutation.isPending}
+                  className="text-text-secondary transition-colors hover:text-text-primary disabled:opacity-50"
+                >
+                  <X size={20} />
+                </button>
+              </div>
 
-            <CategoryForm
-              key={editingCategory.id}
-              category={editingCategory}
-              onSubmit={handleUpdate}
-              onCancel={() => setEditingCategory(null)}
-              isSubmitting={updateMutation.isPending}
-            />
-          </div>
-        </div>
-      )}
+              <CategoryForm
+                key={editingCategory.id}
+                category={editingCategory}
+                onSubmit={handleUpdate}
+                onCancel={() => setEditingCategory(null)}
+                isSubmitting={updateMutation.isPending}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Delete Confirmation */}
-      {deletingCategory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-text-primary">
-                Delete Category?
-              </h2>
+      <AnimatePresence>
+        {deletingCategory && (
+          <motion.div
+            variants={backdropVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          >
+            <motion.div
+              variants={modalVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-text-primary">
+                  Delete Category?
+                </h2>
 
-              <button
-                onClick={closeDeleteModal}
-                disabled={deleteMutation.isPending}
-                className="text-text-secondary hover:text-text-primary"
-              >
-                <X size={20} />
-              </button>
-            </div>
+                <button
+                  onClick={closeDeleteModal}
+                  disabled={deleteMutation.isPending}
+                  className="text-text-secondary transition-colors hover:text-text-primary disabled:opacity-50"
+                >
+                  <X size={20} />
+                </button>
+              </div>
 
-            <p className="text-sm leading-6 text-text-secondary">
-              Are you sure you want to delete{' '}
-              <span className="font-semibold text-text-primary">
-                {deletingCategory.name}
-              </span>
-              ?
-            </p>
-
-            {actionError && (
-              <p className="mt-4 rounded-lg bg-expense/10 p-3 text-sm text-expense">
-                {actionError}
+              <p className="text-sm leading-6 text-text-secondary">
+                Are you sure you want to delete{' '}
+                <span className="font-semibold text-text-primary">
+                  {deletingCategory.name}
+                </span>
+                ?
               </p>
-            )}
 
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                onClick={closeDeleteModal}
-                disabled={deleteMutation.isPending}
-                className="rounded-lg border border-border px-4 py-2.5 text-sm text-text-secondary hover:bg-elevated"
-              >
-                Cancel
-              </button>
+              {actionError && (
+                <p className="mt-4 rounded-lg bg-expense/10 p-3 text-sm text-expense">
+                  {actionError}
+                </p>
+              )}
 
-              <button
-                onClick={handleDelete}
-                disabled={deleteMutation.isPending}
-                className="flex items-center gap-2 rounded-lg bg-expense px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-              >
-                <Trash2 size={16} />
-                {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  onClick={closeDeleteModal}
+                  disabled={deleteMutation.isPending}
+                  className="rounded-lg border border-border px-4 py-2.5 text-sm text-text-secondary transition-colors hover:bg-elevated disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  onClick={handleDelete}
+                  disabled={deleteMutation.isPending}
+                  className="flex items-center gap-2 rounded-lg bg-expense px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-expense/90 disabled:opacity-50"
+                >
+                  <Trash2 size={16} />
+                  {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
     </div>
   )
 }

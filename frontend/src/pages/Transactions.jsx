@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   Search,
   ArrowDownLeft,
@@ -19,6 +20,40 @@ import {
   deleteTransaction,
 } from '../api/transactionApi'
 import TransactionForm from '../components/transactions/TransactionForm'
+
+// Modal backdrop animation
+const backdropVariants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1 },
+  exit: { opacity: 0 },
+}
+
+// Modal content animation
+const modalVariants = {
+  hidden: {
+    opacity: 0,
+    scale: 0.95,
+    y: 12,
+  },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: {
+      duration: 0.2,
+      ease: 'easeOut',
+    },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.97,
+    y: 8,
+    transition: {
+      duration: 0.15,
+      ease: 'easeIn',
+    },
+  },
+}
 
 function Transactions() {
   const queryClient = useQueryClient()
@@ -328,107 +363,149 @@ function Transactions() {
       </div>
 
       {/* Add Transaction Modal */}
-      {isFormOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-2xl">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-text-primary">
-                Add Transaction
-              </h2>
+      <AnimatePresence>
+        {isFormOpen && (
+          <motion.div
+            variants={backdropVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          >
+            <motion.div
+              variants={modalVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-2xl"
+            >
+              <div className="mb-6 flex items-center justify-between">
+                <h2 className="text-xl font-semibold text-text-primary">
+                  Add Transaction
+                </h2>
 
-              <button
-                onClick={() => setIsFormOpen(false)}
-                disabled={createMutation.isPending}
-                className="text-text-secondary hover:text-text-primary disabled:opacity-50"
-              >
-                <X size={20} />
-              </button>
-            </div>
+                <button
+                  onClick={() => setIsFormOpen(false)}
+                  disabled={createMutation.isPending}
+                  className="text-text-secondary transition-colors hover:text-text-primary disabled:opacity-50"
+                >
+                  <X size={20} />
+                </button>
+              </div>
 
-            <TransactionForm
-              onSubmit={handleCreate}
-              onCancel={() => setIsFormOpen(false)}
-              isSubmitting={createMutation.isPending}
-            />
-          </div>
-        </div>
-      )}
+              <TransactionForm
+                onSubmit={handleCreate}
+                onCancel={() => setIsFormOpen(false)}
+                isSubmitting={createMutation.isPending}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Edit Transaction Modal */}
-      {editingTransaction && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-2xl">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-text-primary">
-                Edit Transaction
-              </h2>
+      <AnimatePresence>
+        {editingTransaction && (
+          <motion.div
+            variants={backdropVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          >
+            <motion.div
+              variants={modalVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-2xl"
+            >
+              <div className="mb-6 flex items-center justify-between">
+                <h2 className="text-xl font-semibold text-text-primary">
+                  Edit Transaction
+                </h2>
 
-              <button
-                onClick={closeEditModal}
-                className="text-text-secondary hover:text-text-primary"
-              >
-                <X size={20} />
-              </button>
-            </div>
+                <button
+                  onClick={closeEditModal}
+                  className="text-text-secondary transition-colors hover:text-text-primary"
+                >
+                  <X size={20} />
+                </button>
+              </div>
 
-            <TransactionForm
-              key={editingTransaction.id}
-              transaction={editingTransaction}
-              onSubmit={handleUpdate}
-              onCancel={closeEditModal}
-              isSubmitting={updateMutation.isPending}
-            />
-          </div>
-        </div>
-      )}
+              <TransactionForm
+                key={editingTransaction.id}
+                transaction={editingTransaction}
+                onSubmit={handleUpdate}
+                onCancel={closeEditModal}
+                isSubmitting={updateMutation.isPending}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Delete Confirmation Modal */}
-      {deletingTransaction && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-text-primary">
-                Delete Transaction?
-              </h2>
+      <AnimatePresence>
+        {deletingTransaction && (
+          <motion.div
+            variants={backdropVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          >
+            <motion.div
+              variants={modalVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-text-primary">
+                  Delete Transaction?
+                </h2>
 
-              <button
-                onClick={closeDeleteModal}
-                disabled={deleteMutation.isPending}
-                className="text-text-secondary hover:text-text-primary disabled:opacity-50"
-              >
-                <X size={20} />
-              </button>
-            </div>
+                <button
+                  onClick={closeDeleteModal}
+                  disabled={deleteMutation.isPending}
+                  className="text-text-secondary transition-colors hover:text-text-primary disabled:opacity-50"
+                >
+                  <X size={20} />
+                </button>
+              </div>
 
-            <p className="text-sm leading-6 text-text-secondary">
-              Are you sure you want to delete{' '}
-              <span className="font-semibold text-text-primary">
-                {deletingTransaction.title}
-              </span>
-              ? This action cannot be undone.
-            </p>
+              <p className="text-sm leading-6 text-text-secondary">
+                Are you sure you want to delete{' '}
+                <span className="font-semibold text-text-primary">
+                  {deletingTransaction.title}
+                </span>
+                ? This action cannot be undone.
+              </p>
 
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                onClick={closeDeleteModal}
-                disabled={deleteMutation.isPending}
-                className="rounded-lg border border-border px-4 py-2.5 text-sm text-text-secondary hover:bg-elevated disabled:opacity-50"
-              >
-                Cancel
-              </button>
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  onClick={closeDeleteModal}
+                  disabled={deleteMutation.isPending}
+                  className="rounded-lg border border-border px-4 py-2.5 text-sm text-text-secondary transition-colors hover:bg-elevated disabled:opacity-50"
+                >
+                  Cancel
+                </button>
 
-              <button
-                onClick={handleDelete}
-                disabled={deleteMutation.isPending}
-                className="flex items-center gap-2 rounded-lg bg-expense px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-              >
-                <Trash2 size={16} />
-                {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                <button
+                  onClick={handleDelete}
+                  disabled={deleteMutation.isPending}
+                  className="flex items-center gap-2 rounded-lg bg-expense px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-expense/90 disabled:opacity-50"
+                >
+                  <Trash2 size={16} />
+                  {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

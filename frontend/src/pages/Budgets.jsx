@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   Plus,
   Pencil,
@@ -18,6 +19,28 @@ import {
   deleteBudget,
 } from '../api/budgetApi'
 import BudgetForm from '../components/budgets/BudgetForm'
+
+const backdropVariants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1 },
+  exit: { opacity: 0 },
+}
+
+const modalVariants = {
+  hidden: { opacity: 0, scale: 0.95, y: 12 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: { duration: 0.2, ease: 'easeOut' },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.97,
+    y: 8,
+    transition: { duration: 0.15, ease: 'easeIn' },
+  },
+}
 
 function Budgets() {
   const queryClient = useQueryClient()
@@ -372,116 +395,158 @@ function Budgets() {
       )}
 
       {/* Add Budget Modal */}
-      {isFormOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-2xl">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-text-primary">
-                Add Budget
-              </h2>
+      <AnimatePresence>
+        {isFormOpen && (
+          <motion.div
+            variants={backdropVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          >
+            <motion.div
+              variants={modalVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-2xl"
+            >
+              <div className="mb-6 flex items-center justify-between">
+                <h2 className="text-xl font-semibold text-text-primary">
+                  Add Budget
+                </h2>
 
-              <button
-                onClick={() => setIsFormOpen(false)}
-                disabled={createMutation.isPending}
-                className="text-text-secondary hover:text-text-primary"
-              >
-                <X size={20} />
-              </button>
-            </div>
+                <button
+                  onClick={() => setIsFormOpen(false)}
+                  disabled={createMutation.isPending}
+                  className="text-text-secondary hover:text-text-primary"
+                >
+                  <X size={20} />
+                </button>
+              </div>
 
-            <BudgetForm
-              selectedMonth={selectedMonth}
-              onSubmit={handleCreate}
-              onCancel={() => setIsFormOpen(false)}
-              isSubmitting={createMutation.isPending}
-            />
-          </div>
-        </div>
-      )}
+              <BudgetForm
+                selectedMonth={selectedMonth}
+                onSubmit={handleCreate}
+                onCancel={() => setIsFormOpen(false)}
+                isSubmitting={createMutation.isPending}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Edit Budget Modal */}
-      {editingBudget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-2xl">
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-semibold text-text-primary">
-                Edit Budget
-              </h2>
+      <AnimatePresence>
+        {editingBudget && (
+          <motion.div
+            variants={backdropVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          >
+            <motion.div
+              variants={modalVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-2xl"
+            >
+              <div className="mb-6 flex items-center justify-between">
+                <h2 className="text-xl font-semibold text-text-primary">
+                  Edit Budget
+                </h2>
 
-              <button
-                onClick={() => setEditingBudget(null)}
-                disabled={updateMutation.isPending}
-                className="text-text-secondary hover:text-text-primary"
-              >
-                <X size={20} />
-              </button>
-            </div>
+                <button
+                  onClick={() => setEditingBudget(null)}
+                  disabled={updateMutation.isPending}
+                  className="text-text-secondary hover:text-text-primary"
+                >
+                  <X size={20} />
+                </button>
+              </div>
 
-            <BudgetForm
-              key={editingBudget.id}
-              budget={editingBudget}
-              selectedMonth={selectedMonth}
-              onSubmit={handleUpdate}
-              onCancel={() => setEditingBudget(null)}
-              isSubmitting={updateMutation.isPending}
-            />
-          </div>
-        </div>
-      )}
+              <BudgetForm
+                key={editingBudget.id}
+                budget={editingBudget}
+                selectedMonth={selectedMonth}
+                onSubmit={handleUpdate}
+                onCancel={() => setEditingBudget(null)}
+                isSubmitting={updateMutation.isPending}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Delete Confirmation */}
-      {deletingBudget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-text-primary">
-                Delete Budget?
-              </h2>
+      <AnimatePresence>
+        {deletingBudget && (
+          <motion.div
+            variants={backdropVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          >
+            <motion.div
+              variants={modalVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-2xl"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-lg font-semibold text-text-primary">
+                  Delete Budget?
+                </h2>
 
-              <button
-                onClick={closeDeleteModal}
-                disabled={deleteMutation.isPending}
-                className="text-text-secondary hover:text-text-primary"
-              >
-                <X size={20} />
-              </button>
-            </div>
+                <button
+                  onClick={closeDeleteModal}
+                  disabled={deleteMutation.isPending}
+                  className="text-text-secondary hover:text-text-primary"
+                >
+                  <X size={20} />
+                </button>
+              </div>
 
-            <p className="text-sm leading-6 text-text-secondary">
-              Are you sure you want to delete this{' '}
-              {deletingBudget.categoryId == null
-                ? 'overall monthly budget'
-                : `${deletingBudget.categoryName || 'category'} budget`}
-              ? This action cannot be undone.
-            </p>
-
-            {actionError && (
-              <p className="mt-4 rounded-lg bg-expense/10 p-3 text-sm text-expense">
-                {actionError}
+              <p className="text-sm leading-6 text-text-secondary">
+                Are you sure you want to delete this{' '}
+                {deletingBudget.categoryId == null
+                  ? 'overall monthly budget'
+                  : `${deletingBudget.categoryName || 'category'} budget`}
+                ? This action cannot be undone.
               </p>
-            )}
 
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                onClick={closeDeleteModal}
-                disabled={deleteMutation.isPending}
-                className="rounded-lg border border-border px-4 py-2.5 text-sm text-text-secondary hover:bg-elevated"
-              >
-                Cancel
-              </button>
+              {actionError && (
+                <p className="mt-4 rounded-lg bg-expense/10 p-3 text-sm text-expense">
+                  {actionError}
+                </p>
+              )}
 
-              <button
-                onClick={handleDelete}
-                disabled={deleteMutation.isPending}
-                className="flex items-center gap-2 rounded-lg bg-expense px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-              >
-                <Trash2 size={16} />
-                {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+              <div className="mt-6 flex justify-end gap-3">
+                <button
+                  onClick={closeDeleteModal}
+                  disabled={deleteMutation.isPending}
+                  className="rounded-lg border border-border px-4 py-2.5 text-sm text-text-secondary hover:bg-elevated"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  onClick={handleDelete}
+                  disabled={deleteMutation.isPending}
+                  className="flex items-center gap-2 rounded-lg bg-expense px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                >
+                  <Trash2 size={16} />
+                  {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
